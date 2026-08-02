@@ -1,7 +1,7 @@
 name: Playwright Tests
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, smtestautomation27 ]
   pull_request:
     branches: [ main, master ]
 
@@ -27,6 +27,10 @@ jobs:
 
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
+
+    # --- Option A: Clean old test results before running ---
+    - name: Clean Old Results
+      run: rm -rf allure-results allure-report playwright-report combined-reports
 
     - name: Run Playwright tests
       run: npx playwright test
