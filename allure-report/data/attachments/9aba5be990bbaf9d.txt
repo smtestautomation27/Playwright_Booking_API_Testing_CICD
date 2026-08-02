@@ -1,2 +1,0 @@
-{ token: '2712f788da3ecc2' }
-Auth Token generated successfully: 2712f788da3ecc2
