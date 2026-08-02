@@ -90,4 +90,8 @@ jobs:
     steps:
     - name: Deploy to GitHub Pages
       id: deployment
+<<<<<<< HEAD
       uses: actions/deploy-pages@v4
+=======
+      uses: actions/deploy-pages@v4
+>>>>>>> f15a4f3c999b6893f0df8e66de704bacf2c86e32
