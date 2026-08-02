@@ -1,0 +1,11 @@
+{
+    "firstname" : "Torsa",
+    "lastname" : "Mukherjee",
+    "totalprice" : 2500,
+    "depositpaid" : true,
+    "bookingdates" : {
+        "checkin" : "2026-07-20",
+        "checkout" : "2026-07-25"
+    },
+    "additionalneeds" : "Breakfast & Dinner"
+}

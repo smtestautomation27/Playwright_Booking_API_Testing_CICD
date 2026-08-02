@@ -1,0 +1,2 @@
+{ token: 'd3068b7bb8d65ea' }
+Auth Token generated successfully: d3068b7bb8d65ea
