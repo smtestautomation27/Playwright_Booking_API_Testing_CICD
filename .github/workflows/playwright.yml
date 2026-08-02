@@ -5,6 +5,12 @@ on:
   pull_request:
     branches: [ main, master ]
 
+# Permissions required to deploy to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   test:
     timeout-minutes: 60
@@ -25,25 +31,59 @@ jobs:
     - name: Run Playwright tests
       run: npx playwright test
 
-    # --- Generate Allure Report ---
+    # --- Step 1: Generate Allure Static Report ---
     - name: Generate Allure Report
       if: ${{ !cancelled() }}
       run: npx allure generate allure-results --clean -o allure-report
 
-    # --- Upload Playwright HTML Report Artifact ---
-    - name: Upload Playwright HTML Report
-      uses: actions/upload-artifact@v4
+    # --- Step 2: Combine Both Reports into One Folder for GitHub Pages ---
+    - name: Combine Reports for Deployment
       if: ${{ !cancelled() }}
-      with:
-        name: playwright-html-report
-        path: playwright-report/
-        retention-days: 30
+      run: |
+        mkdir combined-reports
+        cp -r playwright-report combined-reports/playwright
+        cp -r allure-report combined-reports/allure
+        
+        # Create an index landing page to easily switch between both reports
+        cat << 'EOF' > combined-reports/index.html
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>Test Automation Reports</title>
+            <style>
+                body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f6f8; }
+                .card { display: inline-block; padding: 20px 40px; margin: 20px; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-decoration: none; color: #333; font-weight: bold; font-size: 18px; }
+                .card:hover { background-color: #007bff; color: white; }
+            </style>
+        </head>
+        <body>
+            <h1>Playwright API Test Execution Reports</h1>
+            <a class="card" href="./playwright/index.html" target="_blank">📄 Open Playwright HTML Report</a>
+            <a class="card" href="./allure/index.html" target="_blank">📊 Open Allure Report</a>
+        </body>
+        </html>
+        EOF
 
-    # --- Upload Allure Report Artifact ---
-    - name: Upload Allure Report
-      uses: actions/upload-artifact@v4
+    # --- Step 3: Configure and Upload Combined Artifact ---
+    - name: Setup Pages
       if: ${{ !cancelled() }}
+      uses: actions/configure-pages@v4
+
+    - name: Upload Combined Reports to Pages
+      if: ${{ !cancelled() }}
+      uses: actions/upload-pages-artifact@v3
       with:
-        name: allure-report
-        path: allure-report/
-        retention-days: 30
+        path: combined-reports/
+
+  deploy:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
