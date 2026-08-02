@@ -28,19 +28,19 @@ jobs:
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
 
-    # --- Option A: Clean old test results before running ---
+    # Clean old results so Allure only shows 10 test cases
     - name: Clean Old Results
       run: rm -rf allure-results allure-report playwright-report combined-reports
 
     - name: Run Playwright tests
       run: npx playwright test
 
-    # --- Step 1: Generate Allure Static Report ---
+    # Step 1: Generate Allure Static Report
     - name: Generate Allure Report
       if: ${{ !cancelled() }}
       run: npx allure generate allure-results --clean -o allure-report
 
-    # --- Step 2: Combine Both Reports into One Folder for GitHub Pages ---
+    # Step 2: Combine Both Reports into One Folder
     - name: Combine Reports for Deployment
       if: ${{ !cancelled() }}
       run: |
@@ -48,7 +48,6 @@ jobs:
         cp -r playwright-report combined-reports/playwright
         cp -r allure-report combined-reports/allure
         
-        # Create an index landing page to easily switch between both reports
         cat << 'EOF' > combined-reports/index.html
         <!DOCTYPE html>
         <html lang="en">
@@ -69,7 +68,7 @@ jobs:
         </html>
         EOF
 
-    # --- Step 3: Configure and Upload Combined Artifact ---
+    # Step 3: Setup and Upload to Pages
     - name: Setup Pages
       if: ${{ !cancelled() }}
       uses: actions/configure-pages@v4
@@ -90,8 +89,4 @@ jobs:
     steps:
     - name: Deploy to GitHub Pages
       id: deployment
-<<<<<<< HEAD
       uses: actions/deploy-pages@v4
-=======
-      uses: actions/deploy-pages@v4
->>>>>>> f15a4f3c999b6893f0df8e66de704bacf2c86e32
